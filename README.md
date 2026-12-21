@@ -102,6 +102,8 @@ The app listens on port 8080. The database is in the `ham-sale-data` volume. If 
 
 On Render, use Node 22, build with `npm install && npm run build`, start with `npm start`, and set the health check to `/api/health`. Set `SQLITE_PATH` if the database should live somewhere other than `/tmp/ham-sale.db`.
 
+Member approval emails are not stored in this repository. Set `APPROVER_EMAILS_JSON` as a private environment variable: a JSON object whose keys are the exact member display names and whose values are those members’ emails. On startup, any member whose email is still blank is filled from that object. Names are matched without regard to case. An email already saved on the desk is left alone. Members omitted from the object stay blank. Invalid or missing JSON is ignored and does not stop the site from starting.
+
 ## Already filled in
 
 | | |
@@ -115,4 +117,4 @@ On Render, use Node 22, build with `npm install && npm run build`, start with `n
 | E-transfer address | Set `ETRANSFER_EMAIL` before the first launch, or change it in Settings |
 | Club email | Set `ADMIN_EMAIL` before the first launch, or change it in Settings |
 
-Gary W, Trevor Glaab, Jeremy Witzel, and the Optimist Club Treasurer are on the member list with no email addresses in the source. Add each member’s email from the desk. An order that names Gary W stays on the desk and does not send an approval email.
+Gary W, Trevor Glaab, Jeremy Witzel, and the Optimist Club Treasurer are on the member list with no email addresses in the source. Set `APPROVER_EMAILS_JSON` on the server, or add each member’s email from the desk. An order that names Gary W stays on the desk and does not send an approval email.

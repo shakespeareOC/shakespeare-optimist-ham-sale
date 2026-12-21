@@ -235,6 +235,7 @@ function migrate(db: Sql) {
     insertMember.run(crypto.randomUUID(), "Optimist Club Treasurer", null, now)
   })
   seed()
+  applyApproverEmails(db)
 }
 
 function columnNames(db: Sql, table: string) {
@@ -284,6 +285,44 @@ function tidySaleDefaults(db: Sql) {
   ensureMember.run(crypto.randomUUID(), "Jeremy Witzel", now, "Jeremy Witzel")
   ensureMember.run(crypto.randomUUID(), "Optimist Club Treasurer", now, "Optimist Club Treasurer")
   ensureMember.run(crypto.randomUUID(), "Trevor Glaab", now, "Trevor Glaab")
+  applyApproverEmails(db)
+}
+
+function parseApproverEmails(): Map<string, string> {
+  const raw = process.env.APPROVER_EMAILS_JSON
+  if (!raw?.trim()) return new Map()
+  try {
+    const parsed: unknown = JSON.parse(raw)
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return new Map()
+    const emails = new Map<string, string>()
+    for (const [name, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (typeof value !== "string") continue
+      const memberName = name.trim()
+      const email = value.trim()
+      if (!memberName || !email) continue
+      emails.set(memberName.toLowerCase(), email)
+    }
+    return emails
+  } catch {
+    return new Map()
+  }
+}
+
+function applyApproverEmails(db: Sql) {
+  const emails = parseApproverEmails()
+  if (emails.size === 0) return
+  const members = db.prepare("SELECT id, name, email FROM members").all() as {
+    id: string
+    name: string
+    email: string | null
+  }[]
+  const update = db.prepare("UPDATE members SET email = ? WHERE id = ?")
+  for (const member of members) {
+    if (member.email?.trim()) continue
+    const email = emails.get(member.name.trim().toLowerCase())
+    if (!email) continue
+    update.run(email, member.id)
+  }
 }
 
 function mapProduct(row: ProductRow): Product {
