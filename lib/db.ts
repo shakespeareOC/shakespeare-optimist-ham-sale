@@ -232,7 +232,7 @@ function migrate(db: Sql) {
     insertMember.run(crypto.randomUUID(), "Gary W", null, now)
     insertMember.run(crypto.randomUUID(), "Trevor Glaab", null, now)
     insertMember.run(crypto.randomUUID(), "Jeremy Witzel", null, now)
-    insertMember.run(crypto.randomUUID(), "Optimist Club Treasurer", null, now)
+    insertMember.run(crypto.randomUUID(), "Jeff Skubowius", null, now)
   })
   seed()
   applyApproverEmails(db)
@@ -276,6 +276,7 @@ function tidySaleDefaults(db: Sql) {
        WHERE admin_email IS NULL OR admin_email = '' OR admin_email = 'hamsale@example.com'`,
     ).run(adminEmail)
   }
+  renameTreasurerMember(db)
   const now = new Date().toISOString()
   const ensureMember = db.prepare(
     `INSERT INTO members (id, name, email, active, created_at)
@@ -283,9 +284,24 @@ function tidySaleDefaults(db: Sql) {
      WHERE NOT EXISTS (SELECT 1 FROM members WHERE lower(name) = lower(?))`,
   )
   ensureMember.run(crypto.randomUUID(), "Jeremy Witzel", now, "Jeremy Witzel")
-  ensureMember.run(crypto.randomUUID(), "Optimist Club Treasurer", now, "Optimist Club Treasurer")
+  ensureMember.run(crypto.randomUUID(), "Jeff Skubowius", now, "Jeff Skubowius")
   ensureMember.run(crypto.randomUUID(), "Trevor Glaab", now, "Trevor Glaab")
   applyApproverEmails(db)
+}
+
+function renameTreasurerMember(db: Sql) {
+  const jeff = db.prepare("SELECT id FROM members WHERE lower(name) = lower(?)").get("Jeff Skubowius")
+  if (jeff) return
+  const treasurer = db
+    .prepare("SELECT id FROM members WHERE lower(name) = lower(?)")
+    .get("Optimist Club Treasurer") as { id: string } | undefined
+  if (!treasurer) return
+  db.prepare("UPDATE members SET name = ? WHERE id = ?").run("Jeff Skubowius", treasurer.id)
+  db.prepare(
+    `UPDATE orders
+     SET member_name = ?
+     WHERE member_id = ? OR lower(IFNULL(member_name, '')) = lower(?)`,
+  ).run("Jeff Skubowius", treasurer.id, "Optimist Club Treasurer")
 }
 
 function parseApproverEmails(): Map<string, string> {

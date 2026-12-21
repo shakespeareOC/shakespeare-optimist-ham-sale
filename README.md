@@ -117,4 +117,4 @@ Member approval emails are not stored in this repository. Set `APPROVER_EMAILS_J
 | E-transfer address | Set `ETRANSFER_EMAIL` before the first launch, or change it in Settings |
 | Club email | Set `ADMIN_EMAIL` before the first launch, or change it in Settings |
 
-Gary W, Trevor Glaab, Jeremy Witzel, and the Optimist Club Treasurer are on the member list with no email addresses in the source. Set `APPROVER_EMAILS_JSON` on the server, or add each member’s email from the desk. An order that names Gary W stays on the desk and does not send an approval email.
+Gary W, Trevor Glaab, Jeremy Witzel, and Jeff Skubowius are on the member list with no email addresses in the source. Set `APPROVER_EMAILS_JSON` on the server, or add each member’s email from the desk. An order that names Gary W stays on the desk and does not send an approval email.
